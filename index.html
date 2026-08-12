@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InfoCidade - Descubra Sua Cidade Instantaneamente</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Um aplicativo PWA progressivo para consultar instantaneamente a previsão do tempo, trânsito local, hora certa e as principais notícias da sua cidade.">
+  <meta name="theme-color" content="#121214">
+  
+  <!-- PWA Manifest & Apple Touch Icon -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  
+  <!-- Google Fonts - Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Animated Elements -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- Screen 1: Welcome / Central Button -->
+  <main id="welcome-screen" class="active-screen">
+    <div class="welcome-container">
+      <div class="app-logo">
+        <i data-lucide="map-pin" class="logo-icon"></i>
+        <h1>InfoCidade</h1>
+      </div>
+      <p class="app-subtitle">Toque no botão abaixo para mapear e carregar informações de clima, trânsito, notícias e hora na sua localização atual.</p>
+      
+      <!-- Central Red Button -->
+      <div class="button-wrapper">
+        <button id="discover-btn" class="pulse-red-btn" aria-label="Descobrir Minha Cidade">
+          <span class="btn-text">DESCOBRIR</span>
+          <span class="btn-ripple"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Loading Screen overlay -->
+  <div id="loading-overlay" class="hidden">
+    <div class="loader-content">
+      <div class="radar-scanner">
+        <div class="radar-line"></div>
+        <i data-lucide="navigation" class="scanner-icon"></i>
+      </div>
+      <p id="loading-text">Obtendo sua geolocalização...</p>
+    </div>
+  </div>
+
+  <!-- Screen 2: Dashboard -->
+  <main id="dashboard-screen" class="hidden">
+    <header class="dashboard-header">
+      <div class="header-left">
+        <div class="location-badge">
+          <i data-lucide="map-pin" class="badge-icon"></i>
+          <span id="city-name">Carregando Cidade...</span>
+        </div>
+        <p id="current-date">Terça-feira, 11 de Agosto de 2026</p>
+      </div>
+      <div class="header-right">
+        <div class="clock-card">
+          <i data-lucide="clock" class="clock-icon"></i>
+          <span id="current-time">00:00:00</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="dashboard-grid">
+      <!-- Card 1: Weather Info -->
+      <section class="info-card weather-card" id="weather-widget">
+        <div class="card-header">
+          <div class="card-title">
+            <i data-lucide="cloud-sun" class="card-title-icon"></i>
+            <h2>Previsão do Tempo</h2>
+          </div>
+          <span class="card-status status-green">Em Tempo Real</span>
+        </div>
+        
+        <div class="weather-main">
+          <div class="weather-temp-container">
+            <span id="weather-temp">--°C</span>
+            <div id="weather-icon-container">
+              <i data-lucide="cloud" class="weather-big-icon"></i>
+            </div>
+          </div>
+          <div class="weather-desc-container">
+            <span id="weather-desc">Obtendo dados de satélite...</span>
+            <div class="temp-range">
+              <span>Min: <strong id="temp-min">--°</strong></span>
+              <span>Max: <strong id="temp-max">--°</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="weather-details-grid">
+          <div class="weather-detail-item">
+            <i data-lucide="droplets" class="detail-icon"></i>
+            <div class="detail-text">
+              <span class="detail-label">Umidade</span>
+              <span class="detail-value" id="weather-humidity">--%</span>
+            </div>
+          </div>
+          <div class="weather-detail-item">
+            <i data-lucide="wind" class="detail-icon"></i>
+            <div class="detail-text">
+              <span class="detail-label">Vento</span>
+              <span class="detail-value" id="weather-wind">-- km/h</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Traffic Info -->
+      <section class="info-card traffic-card" id="traffic-widget">
+        <div class="card-header">
+          <div class="card-title">
+            <i data-lucide="car" class="card-title-icon"></i>
+            <h2>Trânsito na Cidade</h2>
+          </div>
+          <span id="traffic-general-badge" class="card-status">Carregando...</span>
+        </div>
+
+        <p class="traffic-summary" id="traffic-summary">Analisando o fluxo nas principais vias e conexões urbanas...</p>
+
+        <div id="traffic-map-container" class="traffic-map-container">
+          <div class="map-placeholder">
+            <i data-lucide="map" class="map-placeholder-icon"></i>
+            <span>Carregando mapa de trânsito...</span>
+          </div>
+        </div>
+
+        <div class="traffic-routes-list" id="traffic-routes">
+          <!-- Populated via JS -->
+          <div class="route-item skeleton"></div>
+          <div class="route-item skeleton"></div>
+          <div class="route-item skeleton"></div>
+        </div>
+      </section>
+
+      <!-- Card 3: Top 5 News -->
+      <section class="info-card news-card" id="news-widget">
+        <div class="card-header">
+          <div class="card-title">
+            <i data-lucide="newspaper" class="card-title-icon"></i>
+            <h2>Principais Notícias</h2>
+          </div>
+          <span class="card-status status-red">Última Hora</span>
+        </div>
+
+        <div class="news-list" id="news-list">
+          <!-- Populated via JS -->
+          <div class="news-item skeleton"></div>
+          <div class="news-item skeleton"></div>
+          <div class="news-item skeleton"></div>
+          <div class="news-item skeleton"></div>
+          <div class="news-item skeleton"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Footer / Action Buttons -->
+    <footer class="dashboard-footer-actions">
+      <button id="refresh-btn" class="glass-btn">
+        <i data-lucide="refresh-cw"></i>
+        <span>Atualizar Dados</span>
+      </button>
+      <button id="back-btn" class="glass-btn">
+        <i data-lucide="arrow-left"></i>
+        <span>Voltar ao Início</span>
+      </button>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

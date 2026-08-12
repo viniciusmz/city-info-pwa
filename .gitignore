@@ -1,0 +1,11 @@
+# OS Files
+Thumbs.db
+db.db
+.DS_Store
+*.tmp
+*.log
+
+# System directories
+.git/
+.agents/
+.gemini/

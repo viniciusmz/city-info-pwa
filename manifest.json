@@ -1,0 +1,24 @@
+{
+  "short_name": "InfoCidade",
+  "name": "InfoCidade - Informações da Cidade em Tempo Real",
+  "description": "Consulte previsão do tempo, trânsito local, hora certa e principais notícias instantaneamente.",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "index.html",
+  "background_color": "#0c0d12",
+  "theme_color": "#ff3b30",
+  "display": "standalone",
+  "orientation": "portrait"
+}
